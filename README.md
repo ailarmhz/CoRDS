@@ -4,8 +4,6 @@
 
 ### Coreset-based Representative and Diverse Selection for Streaming Video Understanding
 
-<sub>*Submitted to NeurIPS 2026 &mdash; full release upon acceptance*</sub>
-
 <p>
   <a href="#"><img alt="Status" src="https://img.shields.io/badge/status-under%20review-orange"></a>
   <a href="#"><img alt="Models" src="https://img.shields.io/badge/models-Qwen2--VL%20%7C%20Qwen2.5--VL-blue"></a>
