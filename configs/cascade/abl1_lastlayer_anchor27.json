@@ -1,0 +1,11 @@
+{
+  "name": "abl1_lastlayer_anchor27",
+  "anchor_layers": [
+    27
+  ],
+  "follower_map": {},
+  "follower_mode": "hard_reuse",
+  "active_layers": [
+    27
+  ]
+}

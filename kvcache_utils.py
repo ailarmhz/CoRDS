@@ -13,6 +13,8 @@ import torch
 import torch.nn as nn
 from typing import Any, Dict, List, Optional, Set, Tuple
 
+from cascade import layer_role
+
 _DIRECT_LEGACY_WARNINGS_EMITTED: Set[str] = set()
 
 
@@ -3498,6 +3500,7 @@ def process_kv_cache(
     coreset_orthbonus_score_norm: str = "none",
     compression_layer_mode: str = "all",
     compression_layer_indices: Optional[Any] = None,
+    cascade_policy: Optional[Dict[str, Any]] = None,
 ) -> Tuple:
     """
     Compress KV cache by keeping only specified number of frames in vision tokens
@@ -3548,7 +3551,10 @@ def process_kv_cache(
         str(compression_layer_mode),
         compression_layer_indices,
     )
+    if cascade_policy is not None:
+        active_layers = [i for i in cascade_policy["active_layers"] if 0 <= i < num_layers]
     active_layer_set = set(active_layers)
+    anchor_selections: Dict[int, torch.Tensor] = {}
     setattr(
         model,
         "_compression_layer_diag",
@@ -3562,6 +3568,9 @@ def process_kv_cache(
     # Process each layer
     for layer_idx in range(num_layers):
         if layer_idx not in active_layer_set:
+            continue
+        role = layer_role(cascade_policy, layer_idx) if cascade_policy is not None else "anchor"
+        if role == "full_cache":
             continue
 
         # Layer-Adaptive Pooling
@@ -3587,8 +3596,59 @@ def process_kv_cache(
         # Select compression method
         # Calculate total tokens to keep
         total_tokens_to_keep = compress_frame_num * token_per_frame
-        
-        if method == "swa":
+
+        follower_indices = None
+        if role == "hard_reuse":
+            src = anchor_selections.get(cascade_policy["follower_map"][layer_idx])
+            if src is not None and int(src.max()) < key_states_to_compress.shape[2]:
+                follower_indices = src.unsqueeze(0).expand(num_heads, -1)
+            else:
+                role = "bicriteria_only"
+        if role == "bicriteria_only":
+            follower_indices = _bicriteria_select_indices(
+                key_states_to_compress,
+                value_states_to_compress,
+                num_heads,
+                token_per_frame,
+                current_frame_num,
+                compress_frame_num,
+                tar_ratio,
+                query_ratio,
+                avg_pooling_nd,
+                attn_pool_size,
+                model,
+                coreset_num_iters,
+                compression_method="bicriteria-d2",
+                selector_mode="d2",
+                bicriteria_mode="mixed",
+                bicriteria_alpha=float(coreset_bicriteria_alpha),
+                recent_aware=False,
+                recent_summary_k=int(coreset_recent_summary_k),
+            )
+        elif role == "cheap_rerank":
+            b = min(int(total_tokens_to_keep), int(key_states_to_compress.shape[2]))
+            v_score = value_states_to_compress.float().norm(dim=-1).mean(dim=(0, 1))
+            top_i, _ = torch.sort(torch.topk(v_score, k=b).indices)
+            follower_indices = top_i.long().unsqueeze(0).expand(num_heads, -1)
+        elif role == "heuristic":
+            follower_indices = _baseline_select_indices(
+                key_states_to_compress,
+                value_states_to_compress,
+                num_heads,
+                token_per_frame,
+                current_frame_num,
+                compress_frame_num,
+                tar_ratio,
+                query_ratio,
+                avg_pooling_nd,
+                attn_pool_size,
+                model,
+            )
+
+        if follower_indices is not None:
+            all_indices = follower_indices
+
+        elif method == "swa":
             # SWA: Keep the most recent tokens
             start_idx = key_states_to_compress.shape[2] - total_tokens_to_keep
             all_indices = torch.arange(start_idx, key_states_to_compress.shape[2], device=key_states.device)
@@ -4126,5 +4186,7 @@ def process_kv_cache(
 
         past_key_values.layers[layer_idx].keys = new_k
         past_key_values.layers[layer_idx].values = new_v
+        if role == "anchor" and cascade_policy is not None:
+            anchor_selections[layer_idx] = all_indices[0].detach().clone()
 
     return past_key_values, None

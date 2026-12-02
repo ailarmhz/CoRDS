@@ -1,0 +1,14 @@
+{
+  "name": "abl2_followers1",
+  "anchor_layers": [
+    0
+  ],
+  "follower_map": {
+    "1": 0
+  },
+  "follower_mode": "hard_reuse",
+  "active_layers": [
+    0,
+    1
+  ]
+}

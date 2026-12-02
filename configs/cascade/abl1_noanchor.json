@@ -1,0 +1,23 @@
+{
+  "name": "abl1_noanchor",
+  "anchor_layers": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "follower_map": {},
+  "follower_mode": "hard_reuse",
+  "active_layers": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ]
+}

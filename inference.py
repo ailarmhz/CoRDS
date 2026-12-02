@@ -53,6 +53,7 @@ from kvcache_utils import (
     _is_probe_method,
     process_kv_cache,
 )
+from cascade import load_cascade_policy
 from dataset_utils import (
     EvalDataset,
     format_question,
@@ -91,7 +92,7 @@ class OfflineVideoEval:
                  coreset_orthbonus_mode="maxcos", coreset_orthbonus_beta=0.0,
                  coreset_orthbonus_prefilter_ratio=1.0, coreset_orthbonus_score_norm="none",
                  compression_layer_mode="all", compression_layer_indices=None,
-                 mlvu_context_cap: bool = True):
+                 cascade_policy=None, mlvu_context_cap: bool = True):
         """
         Initialize OfflineVideoEval class for Qwen2VL inference on video benchmarks
         
@@ -144,6 +145,7 @@ class OfflineVideoEval:
         self.coreset_orthbonus_score_norm = str(coreset_orthbonus_score_norm)
         self.compression_layer_mode = str(compression_layer_mode)
         self.compression_layer_indices = compression_layer_indices
+        self.cascade_policy = cascade_policy
         self.mlvu_context_cap = bool(mlvu_context_cap)
         self._stream_grad_modules: dict = {}
         self._stream_question_embed = None
@@ -684,6 +686,7 @@ class OfflineVideoEval:
                     coreset_orthbonus_score_norm=self.coreset_orthbonus_score_norm,
                     compression_layer_mode=self.compression_layer_mode,
                     compression_layer_indices=self.compression_layer_indices,
+                    cascade_policy=self.cascade_policy,
                 )
             
             # Move to next block
@@ -846,6 +849,7 @@ class OfflineVideoEval:
                     coreset_orthbonus_score_norm=self.coreset_orthbonus_score_norm,
                     compression_layer_mode=self.compression_layer_mode,
                     compression_layer_indices=self.compression_layer_indices,
+                    cascade_policy=self.cascade_policy,
                 )
             cur_frame = frame_end
 
@@ -1534,6 +1538,7 @@ class OfflineVideoEval:
                 "coreset_orthbonus_score_norm": self.coreset_orthbonus_score_norm,
                 "compression_layer_mode": self.compression_layer_mode,
                 "compression_layer_indices": self.compression_layer_indices,
+                "cascade_policy": self.cascade_policy,
                 "resolved_kv_compression": resolved_kv,
             }
         }
@@ -1618,6 +1623,12 @@ def main():
         type=str,
         default=None,
         help="Comma-separated layer ids for --compression_layer_mode custom (e.g. 28,29,30,31)",
+    )
+    parser.add_argument(
+        "--cascade_policy_json",
+        type=str,
+        default=None,
+        help="Cross-layer cascade policy (see configs/cascade). Overrides --compression_layer_mode.",
     )
     parser.add_argument("--coreset_num_iters", type=int, default=4,
                         help="K-means Lloyd iterations for coreset selection (ignored for non-coreset methods)")
@@ -1751,6 +1762,9 @@ def main():
                         help="Verbose output")
     parser.add_argument("--max_eval_samples", type=int, default=None,
                         help="Evaluate only the first N samples (default: full dataset)")
+    parser.add_argument("--eval_indices_path", type=str, default=None,
+                        help="JSON with fixed dataset indices ({\"indices\": [...]}); "
+                        "applied before --max_eval_samples")
     parser.add_argument("--eval_sample_seed", type=int, default=0,
                         help="When --max_eval_samples is set, deterministically shuffle "
                         "(seed) and stratify by duration/task_type before slicing so the "
@@ -1799,11 +1813,17 @@ def main():
         coreset_orthbonus_score_norm=args.coreset_orthbonus_score_norm,
         compression_layer_mode=args.compression_layer_mode,
         compression_layer_indices=args.compression_layer_indices,
+        cascade_policy=load_cascade_policy(args.cascade_policy_json),
         mlvu_context_cap=not args.no_mlvu_context_cap,
     )
     
     # Load dataset
     dataset = evaluator.load_dataset(args.dataset, args.data_path)
+    if args.eval_indices_path:
+        with open(args.eval_indices_path, "r", encoding="utf-8") as f:
+            idx = json.load(f)
+        idx = idx.get("indices", []) if isinstance(idx, dict) else idx
+        dataset.data = [dataset.data[int(i)] for i in idx if 0 <= int(i) < len(dataset.data)]
     if args.max_eval_samples is not None and args.max_eval_samples > 0:
         N = int(args.max_eval_samples)
         seed = int(args.eval_sample_seed)

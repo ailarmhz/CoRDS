@@ -5,7 +5,7 @@
 ### Coreset-based Representative and Diverse Selection for Streaming Video Understanding
 
 <p>
-  <a href="#"><img alt="Status" src="https://img.shields.io/badge/status-under%20review-orange"></a>
+  <a href="#"><img alt="Venue" src="https://img.shields.io/badge/NeurIPS-2026-blue"></a>
   <a href="#"><img alt="Models" src="https://img.shields.io/badge/models-Qwen2--VL%20%7C%20Qwen2.5--VL-blue"></a>
   <a href="#"><img alt="Benchmarks" src="https://img.shields.io/badge/benchmarks-MLVU%20%7C%20Video--MME%20%7C%20EgoSchema%20%7C%20LongVideoBench-green"></a>
   <a href="#"><img alt="License" src="https://img.shields.io/badge/license-Apache%202.0-lightgrey"></a>
@@ -31,8 +31,8 @@
 - **Plug-in to existing VLMs.** Works on Qwen2-VL / Qwen2.5-VL out of the box.
 
 > ### Code release status
-> This snapshot contains the inference path and the canonical CoRDS configuration used to produce the headline numbers.
-> Pre-dumped pixel values, processed evaluation manifests, and full data-preparation scripts will be released **upon acceptance**.
+> This release contains the inference path, the CoRDS selector, and the cross-layer cascade (anchor/follower) used in Table 15.
+> Pre-dumped pixel values, processed evaluation manifests, and full data-preparation scripts will be released.
 
 ---
 
@@ -93,7 +93,7 @@ bash scripts/run_ovu.sh 0 7 32 24 cords mlvu 768
 | `lvb`       | [LongVideoBench](https://longvideobench.github.io/) &mdash; long-context interleaved video&ndash;language QA |
 | `egoschema` | [EgoSchema](https://egoschema.github.io/) &mdash; egocentric video QA |
 
-Download videos from each benchmark's official source. The pre-dumped pixel-value caches we use for faster evaluation (`--load_dumped`) and the corresponding manifest files **will be released upon acceptance**.
+Download videos from each benchmark's official source. The pre-dumped pixel-value caches we use for faster evaluation (`--load_dumped`) and the corresponding manifest files will be released.
 
 ### Slurm (optional)
 
@@ -103,6 +103,36 @@ OVU_DATASET=videomme sbatch scripts/sbatch_ovu_eval.sh
 OVU_DATASET=egoschema sbatch scripts/sbatch_ovu_eval.sh
 ```
 
+### Cross-layer cascade
+
+Anchor layers run the full CoRDS selector; follower layers reuse the anchor's selected token indices on their own K/V. A policy is a JSON file:
+
+```json
+{
+  "anchor_layers": [0, 2, 4],
+  "follower_map": {"1": 0, "3": 2, "5": 4, "6": 4},
+  "follower_mode": "hard_reuse",
+  "active_layers": [0, 1, 2, 3, 4, 5, 6]
+}
+```
+
+`follower_mode` is one of `hard_reuse`, `bicriteria_only`, `cheap_rerank`, `heuristic`, `full_cache`. Layers outside `active_layers` are not compressed. `configs/cascade/` holds the policies of Table 15 (Qwen2-VL-7B, MLVU dev n=200 and Video-MME n=500; the fixed subsets are in `configs/subsets/`):
+
+```bash
+# bash scripts/run_cascade.sh [GPU_ID] [CASCADE_CONFIG] [DATASET] [DATA_PATH?]
+bash scripts/run_cascade.sh 0 configs/cascade/abl3_3anchor.json mlvu
+bash scripts/run_cascade.sh 0 configs/cascade/abl3_3anchor.json videomme
+```
+
+| Config | Table 15 row |
+|---|---|
+| `ref_orth_alllayer`, `ref_orth_bottom25`, `ref_orth_lastlayer` | Reference (no cascade) |
+| `abl1_noanchor`, `abl1_anchor{0,1,3,6}` | Ablation 1a: anchor placement |
+| `abl1_lastlayer_anchor{13,26,27}` | Ablation 1b: late-layer cascade |
+| `abl2_followers{0..6}` | Ablation 2: cascade depth |
+| `abl3_{1,2,3,4,7}anchor*` | Ablation 3: number of anchors |
+| `abl4_{full_cache,bicriteria_only,heuristic,cheap_rerank,hard_reuse}` | Ablation 4: follower strategy |
+
 ---
 
 ## Configuration
@@ -111,10 +141,12 @@ OVU_DATASET=egoschema sbatch scripts/sbatch_ovu_eval.sh
 |-----------------------------|-------------|
 | `--compression_method`      | `cords` (this work), `uniform`, `swa`. |
 | `--compression_layer_mode`  | Which transformer layers apply compression. Default for the headline config: `bottom25`. |
+| `--cascade_policy_json`     | Cross-layer cascade policy (`configs/cascade/`). Overrides `--compression_layer_mode`. |
+| `--eval_indices_path`       | Fixed evaluation subset (`configs/subsets/`). |
 | `--block_size`              | Number of frames processed per streaming block. Larger blocks &rarr; more parallelism, more peak memory. |
 | `--compress_frame_num`      | Effective per-block frame budget after compression. With ~140 tokens/frame, `block_size=32`, `compress_frame_num=24` gives roughly a 4K-token KV budget. |
 | `--max_frames_num`          | Maximum frames sampled from the input video. |
-| `--load_dumped`             | Load pre-dumped pre-processed pixel values (released upon acceptance). |
+| `--load_dumped`             | Load pre-dumped pre-processed pixel values (to be released). |
 
 ### Headline configuration (CoRDS @ ~4K KV budget, Qwen2.5-VL-7B)
 
@@ -138,7 +170,7 @@ CoRDS keeps a small set of vision-token KV pairs per streaming block by jointly 
 
 Compression is applied only to the bottom 25% of language-model layers, where token-level redundancy is empirically highest; the remaining layers run at full KV length.
 
-> Method details, ablations, and theoretical analysis are in the paper. **Full reference implementation, hyperparameter sweeps, and pre-dumped evaluation artifacts will be released upon acceptance.**
+> Method details, ablations, and theoretical analysis are in the paper.
 
 ---
 
@@ -148,10 +180,15 @@ Compression is applied only to the bottom 25% of language-model layers, where to
 .
 ├── inference.py        # Entry point: block-wise prefill + KV compression + generate
 ├── kvcache_utils.py    # CoRDS selector, baselines (uniform, swa), dispatch
+├── cascade.py          # Anchor/follower cascade policy
 ├── dataset_utils.py    # Benchmark loaders, answer extraction
+├── configs/
+│   ├── cascade/            # Cascade policies (Table 15)
+│   └── subsets/            # Fixed evaluation subsets
 ├── scripts/
 │   ├── run_sample.sh       # Single-video demo
 │   ├── run_ovu.sh          # Benchmark eval driver
+│   ├── run_cascade.sh      # Cascade eval driver
 │   ├── sbatch_ovu_mlvu.sh  # Slurm wrapper for MLVU
 │   └── sbatch_ovu_eval.sh  # Slurm wrapper for VideoMME / EgoSchema
 ├── sample/             # Sample video + question JSON
@@ -174,8 +211,6 @@ Compression is applied only to the bottom 25% of language-model layers, where to
 }
 ```
 
-Final BibTeX and authorship will appear upon acceptance.
-
 ---
 
 ## License
@@ -184,7 +219,7 @@ Apache License 2.0 &mdash; see [LICENSE](./LICENSE).
 
 ---
 
-## TODO &mdash; planned for the post-acceptance release
+## TODO
 
 - [ ] Pre-dumped pixel-value caches and manifest files for MLVU / Video-MME / EgoSchema / LongVideoBench.
 - [ ] Full ablation sweep scripts (block-size, layer-mode, &alpha;/&eta;/&lambda;).
