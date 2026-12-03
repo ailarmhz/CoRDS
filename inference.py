@@ -83,14 +83,14 @@ class OfflineVideoEval:
                  load_dumped=False, per_frame=False, verbose=False,
                  coreset_num_iters=4, coreset_on_value=False, coreset_candidate_multiplier=1.5,
                  coreset_bicrit_alpha=0.5,
-                 coreset_bicriteria_alpha=0.5, coreset_bicriteria_mode="mixed",
+                 coreset_bicriteria_alpha=0.25, coreset_bicriteria_mode="mixed",
                  coreset_feature_mode="kv_joint", coreset_recent_aware=False,
                  coreset_recent_summary_k=-1, coreset_direct_trim_mode="farthest",
                  probe_mode="centroid", probe_feature_mode="kv_joint", num_probe_vectors=8,
                  coreset_orthbicrit_alpha=0.25, coreset_orthbicrit_beta=0.0,
-                 coreset_orthbonus_lambda=1.0, coreset_orthbonus_eta=0.25,
-                 coreset_orthbonus_mode="maxcos", coreset_orthbonus_beta=0.0,
-                 coreset_orthbonus_prefilter_ratio=1.0, coreset_orthbonus_score_norm="none",
+                 coreset_orthbonus_lambda=0.25, coreset_orthbonus_eta=0.25,
+                 coreset_orthbonus_mode="maxcos", coreset_orthbonus_beta=0.15,
+                 coreset_orthbonus_prefilter_ratio=1.0, coreset_orthbonus_score_norm="minmax",
                  compression_layer_mode="all", compression_layer_indices=None,
                  cascade_policy=None, mlvu_context_cap: bool = True):
         """
@@ -1641,7 +1641,7 @@ def main():
     parser.add_argument(
         "--coreset_bicriteria_alpha",
         type=float,
-        default=0.5,
+        default=0.25,
         help="Weight on K-space vs V-space in bicriteria mixed distance [0,1]",
     )
     parser.add_argument(
@@ -1712,7 +1712,7 @@ def main():
     parser.add_argument(
         "--coreset_orthbonus_lambda",
         type=float,
-        default=1.0,
+        default=0.25,
         help="Weight on orth-bonus term inside cords "
         "(inner = base_bicrit + lambda * orthbonus before beta mixing)",
     )
@@ -1732,7 +1732,7 @@ def main():
     parser.add_argument(
         "--coreset_orthbonus_beta",
         type=float,
-        default=0.0,
+        default=0.15,
         help="Importance vs inner score: final = beta*importance + (1-beta)*inner "
         "(bicrit-orthbonus-d2; inner = base_bicrit + lambda*orthbonus)",
     )
@@ -1746,7 +1746,7 @@ def main():
     parser.add_argument(
         "--coreset_orthbonus_score_norm",
         type=str,
-        default="none",
+        default="minmax",
         choices=["none", "minmax", "zscore"],
         help="Per-step normalization of score components over the shortlist pool (bicrit-orthbonus-d2)",
     )

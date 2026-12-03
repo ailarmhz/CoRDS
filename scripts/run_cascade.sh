@@ -35,10 +35,4 @@ CUDA_VISIBLE_DEVICES=$1 "$PYTHON" inference.py \
     --compression_method cords \
     --cascade_policy_json $CASCADE_CONFIG \
     --max_frames_num 768 \
-    --coreset_bicriteria_alpha 0.25 \
-    --coreset_orthbonus_lambda 0.25 \
-    --coreset_orthbonus_eta 0.25 \
-    --coreset_orthbonus_mode maxcos \
-    --coreset_orthbonus_beta 0.15 \
-    --coreset_orthbonus_score_norm minmax \
     ${EXTRA_PY_ARGS:-}

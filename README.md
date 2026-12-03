@@ -93,7 +93,7 @@ bash scripts/run_ovu.sh 0 7 32 24 cords mlvu 768
 | `lvb`       | [LongVideoBench](https://longvideobench.github.io/) &mdash; long-context interleaved video&ndash;language QA |
 | `egoschema` | [EgoSchema](https://egoschema.github.io/) &mdash; egocentric video QA |
 
-Download videos from each benchmark's official source. The pre-dumped pixel-value caches we use for faster evaluation (`--load_dumped`) and the corresponding manifest files will be released.
+Download videos from each benchmark's official source. With `--load_dumped`, preprocessed pixel values are cached on the first run for faster re-evaluation.
 
 ### Slurm (optional)
 
@@ -143,11 +143,11 @@ bash scripts/run_cascade.sh 0 configs/cascade/abl3_3anchor.json videomme
 | `--compression_layer_mode`  | Which transformer layers apply compression. Default for the headline config: `bottom25`. |
 | `--cascade_policy_json`     | Cross-layer cascade policy (`configs/cascade/`). Overrides `--compression_layer_mode`. |
 | `--block_size`              | Number of frames processed per streaming block. Larger blocks &rarr; more parallelism, more peak memory. |
-| `--compress_frame_num`      | Effective per-block frame budget after compression. With ~140 tokens/frame, `block_size=32`, `compress_frame_num=24` gives roughly a 4K-token KV budget. |
+| `--compress_frame_num`      | Effective per-block frame budget after compression. With Qwen2-VL-7B at 768 frames, `block_size=32`, `compress_frame_num=24` corresponds to the 3K budget (\|M\|=3K). |
 | `--max_frames_num`          | Maximum frames sampled from the input video. |
-| `--load_dumped`             | Load pre-dumped pre-processed pixel values (to be released). |
+| `--load_dumped`             | Cache preprocessed pixel values; built from the raw videos on the first run and reused afterwards. |
 
-### Headline configuration (CoRDS @ ~4K KV budget, Qwen2.5-VL-7B)
+### Headline configuration (CoRDS @ 3K KV budget, Qwen2-VL-7B)
 
 ```bash
 --compression_method cords \
