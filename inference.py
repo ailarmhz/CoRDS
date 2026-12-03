@@ -1762,9 +1762,6 @@ def main():
                         help="Verbose output")
     parser.add_argument("--max_eval_samples", type=int, default=None,
                         help="Evaluate only the first N samples (default: full dataset)")
-    parser.add_argument("--eval_indices_path", type=str, default=None,
-                        help="JSON with fixed dataset indices ({\"indices\": [...]}); "
-                        "applied before --max_eval_samples")
     parser.add_argument("--eval_sample_seed", type=int, default=0,
                         help="When --max_eval_samples is set, deterministically shuffle "
                         "(seed) and stratify by duration/task_type before slicing so the "
@@ -1819,11 +1816,6 @@ def main():
     
     # Load dataset
     dataset = evaluator.load_dataset(args.dataset, args.data_path)
-    if args.eval_indices_path:
-        with open(args.eval_indices_path, "r", encoding="utf-8") as f:
-            idx = json.load(f)
-        idx = idx.get("indices", []) if isinstance(idx, dict) else idx
-        dataset.data = [dataset.data[int(i)] for i in idx if 0 <= int(i) < len(dataset.data)]
     if args.max_eval_samples is not None and args.max_eval_samples > 0:
         N = int(args.max_eval_samples)
         seed = int(args.eval_sample_seed)

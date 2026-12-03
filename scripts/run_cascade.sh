@@ -9,11 +9,6 @@ MODEL_PATH=${OVU_MODEL_PATH:-Qwen/Qwen2-VL-7B-Instruct}
 EXP_TAG=${OVU_EXP_TAG:-cascade_$(basename "$CASCADE_CONFIG" .json)_${DATASET}}
 DATA_ARG=""
 [ -n "$DATA_PATH" ] && DATA_ARG="--data_path $DATA_PATH"
-SUBSET_ARG=""
-case "$DATASET" in
-  mlvu)     SUBSET_ARG="--eval_indices_path configs/subsets/mlvu_n200.json" ;;
-  videomme) SUBSET_ARG="--eval_indices_path configs/subsets/videomme_n500.json" ;;
-esac
 
 if [ -z "${HF_HOME:-}" ] && [ -z "${HF_HUB_CACHE:-}" ]; then
   if [ -n "${SCRATCH:-}" ]; then
@@ -30,7 +25,6 @@ export PYTHONNOUSERSITE="${PYTHONNOUSERSITE:-1}"
 CUDA_VISIBLE_DEVICES=$1 "$PYTHON" inference.py \
     --dataset $DATASET \
     $DATA_ARG \
-    $SUBSET_ARG \
     --output_dir results/cascade \
     --exp_tag $EXP_TAG \
     --use_block_processing \

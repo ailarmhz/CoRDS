@@ -116,7 +116,7 @@ Anchor layers run the full CoRDS selector; follower layers reuse the anchor's se
 }
 ```
 
-`follower_mode` is one of `hard_reuse`, `bicriteria_only`, `cheap_rerank`, `heuristic`, `full_cache`. Layers outside `active_layers` are not compressed. `configs/cascade/` holds the policies of Table 15 (Qwen2-VL-7B, MLVU dev n=200 and Video-MME n=500; the fixed subsets are in `configs/subsets/`):
+`follower_mode` is one of `hard_reuse`, `bicriteria_only`, `cheap_rerank`, `heuristic`, `full_cache`. Layers outside `active_layers` are not compressed. `configs/cascade/` holds the policies of Table 15 (Qwen2-VL-7B):
 
 ```bash
 # bash scripts/run_cascade.sh [GPU_ID] [CASCADE_CONFIG] [DATASET] [DATA_PATH?]
@@ -142,7 +142,6 @@ bash scripts/run_cascade.sh 0 configs/cascade/abl3_3anchor.json videomme
 | `--compression_method`      | `cords` (this work), `uniform`, `swa`. |
 | `--compression_layer_mode`  | Which transformer layers apply compression. Default for the headline config: `bottom25`. |
 | `--cascade_policy_json`     | Cross-layer cascade policy (`configs/cascade/`). Overrides `--compression_layer_mode`. |
-| `--eval_indices_path`       | Fixed evaluation subset (`configs/subsets/`). |
 | `--block_size`              | Number of frames processed per streaming block. Larger blocks &rarr; more parallelism, more peak memory. |
 | `--compress_frame_num`      | Effective per-block frame budget after compression. With ~140 tokens/frame, `block_size=32`, `compress_frame_num=24` gives roughly a 4K-token KV budget. |
 | `--max_frames_num`          | Maximum frames sampled from the input video. |
@@ -183,8 +182,7 @@ Compression is applied only to the bottom 25% of language-model layers, where to
 ├── cascade.py          # Anchor/follower cascade policy
 ├── dataset_utils.py    # Benchmark loaders, answer extraction
 ├── configs/
-│   ├── cascade/            # Cascade policies (Table 15)
-│   └── subsets/            # Fixed evaluation subsets
+│   └── cascade/            # Cascade policies (Table 15)
 ├── scripts/
 │   ├── run_sample.sh       # Single-video demo
 │   ├── run_ovu.sh          # Benchmark eval driver
