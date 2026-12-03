@@ -195,14 +195,11 @@ Compression is applied only to the bottom 25% of language-model layers, where to
 ## Citation
 
 ```bibtex
-@misc{mahdizadeh2026cordscoresetbasedrepresentativediverse,
-      title={CoRDS: Coreset-based Representative and Diverse Selection for Streaming Video Understanding}, 
-      author={Ailar Mahdizadeh and Puria Azadi and Muchen Li and Xiangteng He and Leonid Sigal},
-      year={2026},
-      eprint={2605.14310},
-      archivePrefix={arXiv},
-      primaryClass={cs.CV},
-      url={https://arxiv.org/abs/2605.14310}, 
+@inproceedings{mahdizadeh2026cords,
+  title     = {CoRDS: Coreset-based Representative and Diverse Selection for Streaming Video Understanding},
+  author    = {Mahdizadeh, Ailar and Azadi, Puria and Li, Muchen and He, Xiangteng and Sigal, Leonid},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2026}
 }
 ```
 
