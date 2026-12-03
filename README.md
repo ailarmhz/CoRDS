@@ -124,15 +124,14 @@ EXTRA_PY_ARGS="--cascade_policy_json policy.json" bash scripts/run_ovu.sh 0 7 32
 
 ### Reproducing Table 1
 
-The following Table 1 entries are reproduced by this release (Qwen2(.5)-VL, 768 frames, bottom-25 layers, default hyperparameters). Set `EGOSCHEMA_DATA_PATH` / `VIDEOMME_DATA_PATH` to the benchmark roots.
+Example: Qwen2.5-VL-3B on Video-MME (768 frames, bottom-25 layers, default hyperparameters). Set `VIDEOMME_DATA_PATH` to the benchmark root.
 
-| Backbone | Benchmark | Budget | Command | Table 1 |
-|---|---|---|---|---|
-| Qwen2-VL-7B   | EgoSchema | 3K | `bash scripts/run_ovu.sh 0 7 32 24 cords egoschema 768` | 68.1 |
-| Qwen2.5-VL-3B | EgoSchema | 3K | `OVU_MODEL_PATH=Qwen/Qwen2.5-VL-3B-Instruct bash scripts/run_ovu.sh 0 3 32 24 cords egoschema 768` | 63.4 |
-| Qwen2.5-VL-3B | Video-MME | 3K | `OVU_MODEL_PATH=Qwen/Qwen2.5-VL-3B-Instruct bash scripts/run_ovu.sh 0 3 32 24 cords videomme 768` | 61.7 |
-| Qwen2.5-VL-3B | Video-MME | 6K | `OVU_MODEL_PATH=Qwen/Qwen2.5-VL-3B-Instruct bash scripts/run_ovu.sh 0 3 64 48 cords videomme 768` | 61.1 |
-| Qwen2.5-VL-7B | Video-MME | 6K | `OVU_MODEL_PATH=Qwen/Qwen2.5-VL-7B-Instruct bash scripts/run_ovu.sh 0 7 64 48 cords videomme 768` | 65.7 |
+```bash
+# |M| = 3K
+OVU_MODEL_PATH=Qwen/Qwen2.5-VL-3B-Instruct bash scripts/run_ovu.sh 0 3 32 24 cords videomme 768
+# |M| = 6K
+OVU_MODEL_PATH=Qwen/Qwen2.5-VL-3B-Instruct bash scripts/run_ovu.sh 0 3 64 48 cords videomme 768
+```
 
 ---
 
