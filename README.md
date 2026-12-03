@@ -32,7 +32,6 @@
 
 > ### Code release status
 > This release contains the inference path, the CoRDS selector, and the cross-layer cascade (anchor/follower).
-> Pre-dumped pixel values, processed evaluation manifests, and full data-preparation scripts will be released.
 
 ---
 
