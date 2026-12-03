@@ -208,12 +208,3 @@ Compression is applied only to the bottom 25% of language-model layers, where to
 ## License
 
 Apache License 2.0 &mdash; see [LICENSE](./LICENSE).
-
----
-
-## TODO
-
-- [ ] Pre-dumped pixel-value caches and manifest files for MLVU / Video-MME / EgoSchema / LongVideoBench.
-- [ ] Full ablation sweep scripts (block-size, layer-mode, &alpha;/&eta;/&lambda;).
-- [ ] Reference results JSON for direct numeric comparison.
-- [ ] Extension to additional video VLM backbones.
