@@ -140,7 +140,7 @@ OVU_MODEL_PATH=Qwen/Qwen2.5-VL-3B-Instruct bash scripts/run_ovu.sh 0 3 64 48 cor
 | Argument                    | Description |
 |-----------------------------|-------------|
 | `--compression_method`      | `cords` (this work), `uniform`, `swa`. |
-| `--compression_layer_mode`  | Which transformer layers apply compression. Default for the headline config: `bottom25`. |
+| `--compression_layer_mode`  | Which transformer layers run the selector. Default: `bottom25` (paper setting); `all` runs it on every layer and is several times slower. |
 | `--cascade_policy_json`     | Cross-layer cascade policy (JSON). Overrides `--compression_layer_mode`. |
 | `--block_size`              | Number of frames processed per streaming block. Larger blocks &rarr; more parallelism, more peak memory. |
 | `--compress_frame_num`      | Effective per-block frame budget after compression. With Qwen2-VL-7B at 768 frames, `block_size=32`, `compress_frame_num=24` corresponds to the 3K budget (\|M\|=3K). |

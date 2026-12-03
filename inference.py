@@ -91,7 +91,7 @@ class OfflineVideoEval:
                  coreset_orthbonus_lambda=0.25, coreset_orthbonus_eta=0.25,
                  coreset_orthbonus_mode="maxcos", coreset_orthbonus_beta=0.15,
                  coreset_orthbonus_prefilter_ratio=1.0, coreset_orthbonus_score_norm="minmax",
-                 compression_layer_mode="all", compression_layer_indices=None,
+                 compression_layer_mode="bottom25", compression_layer_indices=None,
                  cascade_policy=None, mlvu_context_cap: bool = True):
         """
         Initialize OfflineVideoEval class for Qwen2VL inference on video benchmarks
@@ -1614,7 +1614,7 @@ def main():
     parser.add_argument(
         "--compression_layer_mode",
         type=str,
-        default="all",
+        default="bottom25",
         choices=["all", "last", "top25", "top50", "bottom25", "even", "odd", "custom"],
         help="Which transformer layers apply KV compression",
     )

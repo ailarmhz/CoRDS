@@ -201,7 +201,7 @@ def build_resolved_kv_run_config(
     coreset_orthbonus_beta: float = 0.0,
     coreset_orthbonus_prefilter_ratio: float = 1.0,
     coreset_orthbonus_score_norm: str = "none",
-    compression_layer_mode: str = "all",
+    compression_layer_mode: str = "bottom25",
     compression_layer_indices: Optional[Any] = None,
     num_layers: Optional[int] = None,
 ) -> Dict[str, Any]:
@@ -3498,7 +3498,7 @@ def process_kv_cache(
     coreset_orthbonus_beta: float = 0.0,
     coreset_orthbonus_prefilter_ratio: float = 1.0,
     coreset_orthbonus_score_norm: str = "none",
-    compression_layer_mode: str = "all",
+    compression_layer_mode: str = "bottom25",
     compression_layer_indices: Optional[Any] = None,
     cascade_policy: Optional[Dict[str, Any]] = None,
 ) -> Tuple:
