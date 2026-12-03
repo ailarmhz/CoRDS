@@ -1628,7 +1628,7 @@ def main():
         "--cascade_policy_json",
         type=str,
         default=None,
-        help="Cross-layer cascade policy (see configs/cascade). Overrides --compression_layer_mode.",
+        help="Cross-layer cascade policy JSON. Overrides --compression_layer_mode.",
     )
     parser.add_argument("--coreset_num_iters", type=int, default=4,
                         help="K-means Lloyd iterations for coreset selection (ignored for non-coreset methods)")

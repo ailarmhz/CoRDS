@@ -31,7 +31,7 @@
 - **Plug-in to existing VLMs.** Works on Qwen2-VL / Qwen2.5-VL out of the box.
 
 > ### Code release status
-> This release contains the inference path, the CoRDS selector, and the cross-layer cascade (anchor/follower) used in Table 15.
+> This release contains the inference path, the CoRDS selector, and the cross-layer cascade (anchor/follower).
 > Pre-dumped pixel values, processed evaluation manifests, and full data-preparation scripts will be released.
 
 ---
@@ -116,22 +116,23 @@ Anchor layers run the full CoRDS selector; follower layers reuse the anchor's se
 }
 ```
 
-`follower_mode` is one of `hard_reuse`, `bicriteria_only`, `cheap_rerank`, `heuristic`, `full_cache`. Layers outside `active_layers` are not compressed. `configs/cascade/` holds the policies of Table 15 (Qwen2-VL-7B):
+`follower_mode` is one of `hard_reuse`, `bicriteria_only`, `cheap_rerank`, `heuristic`, `full_cache`. Layers outside `active_layers` are not compressed. Pass the policy with `--cascade_policy_json`, e.g.
 
 ```bash
-# bash scripts/run_cascade.sh [GPU_ID] [CASCADE_CONFIG] [DATASET] [DATA_PATH?]
-bash scripts/run_cascade.sh 0 configs/cascade/abl3_3anchor.json mlvu
-bash scripts/run_cascade.sh 0 configs/cascade/abl3_3anchor.json videomme
+EXTRA_PY_ARGS="--cascade_policy_json policy.json" bash scripts/run_ovu.sh 0 7 32 24 cords egoschema 768
 ```
 
-| Config | Table 15 row |
-|---|---|
-| `ref_orth_alllayer`, `ref_orth_bottom25`, `ref_orth_lastlayer` | Reference (no cascade) |
-| `abl1_noanchor`, `abl1_anchor{0,1,3,6}` | Ablation 1a: anchor placement |
-| `abl1_lastlayer_anchor{13,26,27}` | Ablation 1b: late-layer cascade |
-| `abl2_followers{0..6}` | Ablation 2: cascade depth |
-| `abl3_{1,2,3,4,7}anchor*` | Ablation 3: number of anchors |
-| `abl4_{full_cache,bicriteria_only,heuristic,cheap_rerank,hard_reuse}` | Ablation 4: follower strategy |
+### Reproducing Table 1
+
+The following Table 1 entries are reproduced by this release (Qwen2(.5)-VL, 768 frames, bottom-25 layers, default hyperparameters). Set `EGOSCHEMA_DATA_PATH` / `VIDEOMME_DATA_PATH` to the benchmark roots.
+
+| Backbone | Benchmark | Budget | Command | Table 1 |
+|---|---|---|---|---|
+| Qwen2-VL-7B   | EgoSchema | 3K | `bash scripts/run_ovu.sh 0 7 32 24 cords egoschema 768` | 68.1 |
+| Qwen2.5-VL-3B | EgoSchema | 3K | `OVU_MODEL_PATH=Qwen/Qwen2.5-VL-3B-Instruct bash scripts/run_ovu.sh 0 3 32 24 cords egoschema 768` | 63.4 |
+| Qwen2.5-VL-3B | Video-MME | 3K | `OVU_MODEL_PATH=Qwen/Qwen2.5-VL-3B-Instruct bash scripts/run_ovu.sh 0 3 32 24 cords videomme 768` | 61.7 |
+| Qwen2.5-VL-3B | Video-MME | 6K | `OVU_MODEL_PATH=Qwen/Qwen2.5-VL-3B-Instruct bash scripts/run_ovu.sh 0 3 64 48 cords videomme 768` | 61.1 |
+| Qwen2.5-VL-7B | Video-MME | 6K | `OVU_MODEL_PATH=Qwen/Qwen2.5-VL-7B-Instruct bash scripts/run_ovu.sh 0 7 64 48 cords videomme 768` | 65.7 |
 
 ---
 
@@ -141,7 +142,7 @@ bash scripts/run_cascade.sh 0 configs/cascade/abl3_3anchor.json videomme
 |-----------------------------|-------------|
 | `--compression_method`      | `cords` (this work), `uniform`, `swa`. |
 | `--compression_layer_mode`  | Which transformer layers apply compression. Default for the headline config: `bottom25`. |
-| `--cascade_policy_json`     | Cross-layer cascade policy (`configs/cascade/`). Overrides `--compression_layer_mode`. |
+| `--cascade_policy_json`     | Cross-layer cascade policy (JSON). Overrides `--compression_layer_mode`. |
 | `--block_size`              | Number of frames processed per streaming block. Larger blocks &rarr; more parallelism, more peak memory. |
 | `--compress_frame_num`      | Effective per-block frame budget after compression. With Qwen2-VL-7B at 768 frames, `block_size=32`, `compress_frame_num=24` corresponds to the 3K budget (\|M\|=3K). |
 | `--max_frames_num`          | Maximum frames sampled from the input video. |
@@ -181,12 +182,9 @@ Compression is applied only to the bottom 25% of language-model layers, where to
 ├── kvcache_utils.py    # CoRDS selector, baselines (uniform, swa), dispatch
 ├── cascade.py          # Anchor/follower cascade policy
 ├── dataset_utils.py    # Benchmark loaders, answer extraction
-├── configs/
-│   └── cascade/            # Cascade policies (Table 15)
 ├── scripts/
 │   ├── run_sample.sh       # Single-video demo
 │   ├── run_ovu.sh          # Benchmark eval driver
-│   ├── run_cascade.sh      # Cascade eval driver
 │   ├── sbatch_ovu_mlvu.sh  # Slurm wrapper for MLVU
 │   └── sbatch_ovu_eval.sh  # Slurm wrapper for VideoMME / EgoSchema
 ├── sample/             # Sample video + question JSON
