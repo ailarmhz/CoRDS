@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="./images/teaser.png" width="820" alt="CoRDS teaser (placeholder — drop the paper figure at images/teaser.png)">
+  <img src="./images/teaser.png" width="820" alt="CoRDS teaser">
 </p>
 
 </div>
@@ -21,7 +21,7 @@
 
 ## Overview
 
-**CoRDS** is a training-free KV-cache compression method for streaming video understanding with vision&ndash;language models. It selects a compact coreset of visual tokens that is simultaneously **representative** (covers the value-norm-weighted importance landscape) and **diverse** (orthogonal-bonus D&sup2; seeding spreads anchors across the residual subspace), enabling long-video inference under a tight memory budget while preserving downstream accuracy.
+**CoRDS** is a training-free KV-cache compression method for streaming video understanding with vision-language models. It selects a compact coreset of visual tokens that is simultaneously **representative** (covers the value-norm-weighted importance landscape) and **diverse** (orthogonal-bonus D&sup2; seeding spreads anchors across the residual subspace), enabling long-video inference under a tight memory budget while preserving downstream accuracy.
 
 **Highlights**
 
@@ -43,7 +43,7 @@
 | Qwen2-VL    | `Qwen/Qwen2-VL-7B-Instruct` |
 | Qwen2.5-VL  | `Qwen/Qwen2.5-VL-7B-Instruct` |
 
-> Other backbones (LLaVA-NeXT-Video, LLaVA-Video-Qwen2, &hellip;) are **not** included in this release. Extending CoRDS to those backbones is straightforward &mdash; the selector is model-agnostic &mdash; but the wiring is held back for the full release.
+> Other backbones (LLaVA-NeXT-Video, LLaVA-Video-Qwen2, &hellip;) are **not** included in this release. The selector is model-agnostic, so extending CoRDS to those backbones is straightforward.
 
 ---
 
@@ -57,7 +57,7 @@ Tested with `transformers==4.57.3`, `torch==2.6`, CUDA 12.4, `flash-attn==2.7.4`
 
 ---
 
-## Quick start &mdash; sample video
+## Quick start: sample video
 
 ```bash
 bash scripts/run_sample.sh 0   # GPU id
@@ -88,10 +88,10 @@ bash scripts/run_ovu.sh 0 7 32 24 cords mlvu 768
 
 | Benchmark   | Description |
 |-------------|-------------|
-| `mlvu`      | [MLVU](https://github.com/JUNJIE99/MLVU) &mdash; Multi-task Long Video Understanding |
-| `videomme`  | [Video-MME](https://video-mme.github.io/) &mdash; Video Multi-Modal Evaluation |
-| `lvb`       | [LongVideoBench](https://longvideobench.github.io/) &mdash; long-context interleaved video&ndash;language QA |
-| `egoschema` | [EgoSchema](https://egoschema.github.io/) &mdash; egocentric video QA |
+| `mlvu`      | [MLVU](https://github.com/JUNJIE99/MLVU): Multi-task Long Video Understanding |
+| `videomme`  | [Video-MME](https://video-mme.github.io/): Video Multi-Modal Evaluation |
+| `lvb`       | [LongVideoBench](https://longvideobench.github.io/): long-context interleaved video-language QA |
+| `egoschema` | [EgoSchema](https://egoschema.github.io/): egocentric video QA |
 
 Download videos from each benchmark's official source. With `--load_dumped`, preprocessed pixel values are cached on the first run for faster re-evaluation.
 
@@ -163,9 +163,9 @@ OVU_MODEL_PATH=Qwen/Qwen2.5-VL-3B-Instruct bash scripts/run_ovu.sh 0 3 64 48 cor
 
 CoRDS keeps a small set of vision-token KV pairs per streaming block by jointly optimising:
 
-1. **Representativeness** &mdash; pooled value-norm importance, weighting tokens by their contribution to attention output.
-2. **Diversity** &mdash; D&sup2; seeding in the joint (K,V) feature space, with an orthogonal-bonus term that penalises candidates whose residual is already covered by previously chosen anchors.
-3. **Recency protection** &mdash; the last fraction of each block is force-included (`tar_ratio`), so the most recent context is never evicted.
+1. **Representativeness**: pooled value-norm importance, weighting tokens by their contribution to attention output.
+2. **Diversity**: D&sup2; seeding in the joint (K,V) feature space, with an orthogonal-bonus term that penalises candidates whose residual is already covered by previously chosen anchors.
+3. **Recency protection**: the last fraction of each block is force-included (`tar_ratio`), so the most recent context is never evicted.
 
 Compression is applied only to the bottom 25% of language-model layers, where token-level redundancy is empirically highest; the remaining layers run at full KV length.
 
@@ -207,4 +207,4 @@ Compression is applied only to the bottom 25% of language-model layers, where to
 
 ## License
 
-Apache License 2.0 &mdash; see [LICENSE](./LICENSE).
+Apache License 2.0. See [LICENSE](./LICENSE).
