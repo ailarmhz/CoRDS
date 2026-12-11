@@ -5,7 +5,7 @@
 ### Coreset-based Representative and Diverse Selection for Streaming Video Understanding
 
 <p>
-  <a href="#"><img alt="Venue" src="https://img.shields.io/badge/NeurIPS-2026-blue"></a>
+  <a href="https://neurips.cc/virtual/2026/loc/paris/poster/153844"><img alt="Venue" src="https://img.shields.io/badge/NeurIPS-2026-blue"></a>
   <a href="#"><img alt="Models" src="https://img.shields.io/badge/models-Qwen2--VL%20%7C%20Qwen2.5--VL-blue"></a>
   <a href="#"><img alt="Benchmarks" src="https://img.shields.io/badge/benchmarks-MLVU%20%7C%20Video--MME%20%7C%20EgoSchema%20%7C%20LongVideoBench-green"></a>
   <a href="#"><img alt="License" src="https://img.shields.io/badge/license-Apache%202.0-lightgrey"></a>
@@ -14,6 +14,12 @@
 <p align="center">
   <img src="./images/teaser.png" width="820" alt="CoRDS teaser">
 </p>
+
+<p align="center">
+  <a href="./images/cords_demo.mp4"><img src="./images/cords_demo.gif" width="820" alt="CoRDS demo"></a>
+</p>
+
+<p align="center"><a href="https://neurips.cc/virtual/2026/loc/paris/poster/153844">NeurIPS 2026 paper page</a></p>
 
 </div>
 
@@ -168,7 +174,7 @@ CoRDS keeps a small set of vision-token KV pairs per streaming block by jointly 
 
 Compression is applied only to the bottom 25% of language-model layers, where token-level redundancy is empirically highest; the remaining layers run at full KV length.
 
-> Method details, ablations, and theoretical analysis are in the paper.
+> Method details, ablations, and theoretical analysis are in the [paper](https://neurips.cc/virtual/2026/loc/paris/poster/153844).
 
 ---
 
@@ -198,7 +204,8 @@ Compression is applied only to the bottom 25% of language-model layers, where to
   title     = {CoRDS: Coreset-based Representative and Diverse Selection for Streaming Video Understanding},
   author    = {Mahdizadeh, Ailar and Azadi, Puria and Li, Muchen and He, Xiangteng and Sigal, Leonid},
   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
-  year      = {2026}
+  year      = {2026},
+  url       = {https://neurips.cc/virtual/2026/loc/paris/poster/153844}
 }
 ```
 

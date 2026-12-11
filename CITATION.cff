@@ -20,6 +20,7 @@ authors:
   - family-names: Sigal
     given-names: Leonid
 license: Apache-2.0
+url: "https://neurips.cc/virtual/2026/loc/paris/poster/153844"
 keywords:
   - kv-cache compression
   - coreset selection
@@ -41,6 +42,7 @@ preferred-citation:
     - family-names: Sigal
       given-names: Leonid
   year: 2026
+  url: "https://neurips.cc/virtual/2026/loc/paris/poster/153844"
   collection-title: "Advances in Neural Information Processing Systems (NeurIPS 2026)"
 identifiers:
   - type: other
